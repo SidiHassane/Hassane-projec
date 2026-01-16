@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPTV GitHub Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #581c87 50%, #0f172a 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-6">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-xl p-6 mb-6">
+            <div class="mb-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <svg class="w-10 h-10 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">Explorateur de Playlists IPTV</h1>
+                        <p class="text-gray-600">Accès aux playlists gratuites</p>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+                    <div class="flex items-start">
+                        <span class="text-2xl mr-3">⚠️</span>
+                        <div>
+                            <h3 class="font-bold text-yellow-800 mb-1">Avertissement Académique</h3>
+                            <p class="text-sm text-yellow-700">Ce site est développé à des fins éducatives et de recherche uniquement. Il a pour objectif de démontrer les technologies web et l'utilisation des playlists IPTV publiques. L'utilisation doit se conformer aux lois locales et aux conditions d'utilisation des contenus.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 border-b border-gray-200 mb-4 flex-wrap">
+                <button onclick="showTab('playlists')" id="tab-playlists" class="px-4 py-2 font-medium text-purple-600 border-b-2 border-purple-600">
+                    📁 Playlists principales
+                </button>
+                <button onclick="showTab('countries')" id="tab-countries" class="px-4 py-2 font-medium text-gray-600 hover:text-gray-800">
+                    🌍 Par pays
+                </button>
+                <button onclick="showTab('categories')" id="tab-categories" class="px-4 py-2 font-medium text-gray-600 hover:text-gray-800">
+                    📋 Par catégorie
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div id="search-box" class="relative mb-4 hidden">
+                <input type="text" id="search-input" placeholder="Rechercher..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" oninput="filterItems()">
+                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div id="content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Info Footer -->
+        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+            <h3 class="font-bold text-gray-800 mb-3">📚 Informations</h3>
+            <ul class="space-y-2 text-gray-600 text-sm">
+                <li>• Les playlists proviennent de sources publiques gratuites</li>
+                <li>• Compatible avec VLC, Kodi, et autres lecteurs M3U</li>
+                <li>• Projet à but éducatif et de recherche académique</li>
+                <li>• Respectez les droits d'auteur et les lois locales</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const playlists = [
+            { name: 'index.m3u', description: 'Toutes les chaînes (complète)', url: 'https://iptv-org.github.io/iptv/index.m3u', icon: '📺' },
+            { name: 'index.country.m3u', description: 'Organisées par pays', url: 'https://iptv-org.github.io/iptv/index.country.m3u', icon: '🌍' },
+            { name: 'index.category.m3u', description: 'Organisées par catégorie', url: 'https://iptv-org.github.io/iptv/index.category.m3u', icon: '📋' },
+            { name: 'index.language.m3u', description: 'Organisées par langue', url: 'https://iptv-org.github.io/iptv/index.language.m3u', icon: '🗣️' },
+            { name: 'index.region.m3u', description: 'Organisées par région', url: 'https://iptv-org.github.io/iptv/index.region.m3u', icon: '🗺️' }
+        ];
+
+        const countries = [
+            { code: 'ma', name: 'Maroc', url: 'https://iptv-org.github.io/iptv/countries/ma.m3u' },
+            { code: 'fr', name: 'France', url: 'https://iptv-org.github.io/iptv/countries/fr.m3u' },
+            { code: 'us', name: 'États-Unis', url: 'https://iptv-org.github.io/iptv/countries/us.m3u' },
+            { code: 'uk', name: 'Royaume-Uni', url: 'https://iptv-org.github.io/iptv/countries/uk.m3u' },
+            { code: 'de', name: 'Allemagne', url: 'https://iptv-org.github.io/iptv/countries/de.m3u' },
+            { code: 'es', name: 'Espagne', url: 'https://iptv-org.github.io/iptv/countries/es.m3u' },
+            { code: 'it', name: 'Italie', url: 'https://iptv-org.github.io/iptv/countries/it.m3u' },
+            { code: 'ca', name: 'Canada', url: 'https://iptv-org.github.io/iptv/countries/ca.m3u' },
+            { code: 'br', name: 'Brésil', url: 'https://iptv-org.github.io/iptv/countries/br.m3u' },
+            { code: 'mx', name: 'Mexique', url: 'https://iptv-org.github.io/iptv/countries/mx.m3u' },
+            { code: 'ar', name: 'Argentine', url: 'https://iptv-org.github.io/iptv/countries/ar.m3u' },
+            { code: 'ru', name: 'Russie', url: 'https://iptv-org.github.io/iptv/countries/ru.m3u' },
+            { code: 'cn', name: 'Chine', url: 'https://iptv-org.github.io/iptv/countries/cn.m3u' },
+            { code: 'jp', name: 'Japon', url: 'https://iptv-org.github.io/iptv/countries/jp.m3u' },
+            { code: 'kr', name: 'Corée du Sud', url: 'https://iptv-org.github.io/iptv/countries/kr.m3u' },
+            { code: 'in', name: 'Inde', url: 'https://iptv-org.github.io/iptv/countries/in.m3u' },
+            { code: 'tr', name: 'Turquie', url: 'https://iptv-org.github.io/iptv/countries/tr.m3u' },
+            { code: 'sa', name: 'Arabie Saoudite', url: 'https://iptv-org.github.io/iptv/countries/sa.m3u' },
+            { code: 'ae', name: 'Émirats Arabes Unis', url: 'https://iptv-org.github.io/iptv/countries/ae.m3u' },
+            { code: 'eg', name: 'Égypte', url: 'https://iptv-org.github.io/iptv/countries/eg.m3u' },
+            { code: 'dz', name: 'Algérie', url: 'https://iptv-org.github.io/iptv/countries/dz.m3u' },
+            { code: 'tn', name: 'Tunisie', url: 'https://iptv-org.github.io/iptv/countries/tn.m3u' }
+        ];
+
+        const categories = [
+            { name: 'News', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' },
+            { name: 'Sports', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
+            { name: 'Movies', url: 'https://iptv-org.github.io/iptv/categories/movies.m3u' },
+            { name: 'Music', url: 'https://iptv-org.github.io/iptv/categories/music.m3u' },
+            { name: 'Entertainment', url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u' },
+            { name: 'Kids', url: 'https://iptv-org.github.io/iptv/categories/kids.m3u' },
+            { name: 'Documentary', url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u' },
+            { name: 'Religious', url: 'https://iptv-org.github.io/iptv/categories/religious.m3u' },
+            { name: 'Education', url: 'https://iptv-org.github.io/iptv/categories/education.m3u' },
+            { name: 'Lifestyle', url: 'https://iptv-org.github.io/iptv/categories/lifestyle.m3u' }
+        ];
+
+        let currentTab = 'playlists';
+        let allItems = playlists;
+
+        function downloadFile(url, filename) {
+            fetch(url)
+                .then(response => response.blob())
+                .then(blob => {
+                    const downloadUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(downloadUrl);
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors du téléchargement. Utilisez le lien direct.');
+                });
+        }
+
+        function showTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+                btn.className = 'px-4 py-2 font-medium text-gray-600 hover:text-gray-800';
+            });
+            document.getElementById('tab-' + tab).className = 'px-4 py-2 font-medium text-purple-600 border-b-2 border-purple-600';
+            
+            const searchBox = document.getElementById('search-box');
+            const searchInput = document.getElementById('search-input');
+            
+            if (tab === 'playlists') {
+                searchBox.classList.add('hidden');
+                allItems = playlists;
+            } else if (tab === 'countries') {
+                searchBox.classList.remove('hidden');
+                searchInput.placeholder = 'Rechercher un pays...';
+                allItems = countries;
+            } else if (tab === 'categories') {
+                searchBox.classList.remove('hidden');
+                searchInput.placeholder = 'Rechercher une catégorie...';
+                allItems = categories;
+            }
+            
+            searchInput.value = '';
+            renderContent(allItems);
+        }
+
+        function filterItems() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const filtered = allItems.filter(item => 
+                item.name.toLowerCase().includes(search)
+            );
+            renderContent(filtered);
+        }
+
+        function renderContent(items) {
+            const content = document.getElementById('content');
+            content.innerHTML = '';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-md p-5 hover:shadow-xl transition';
+                
+                if (currentTab === 'playlists') {
+                    card.innerHTML = `
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="text-3xl">${item.icon}</div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-800 mb-1">${item.name}</h3>
+                                <p class="text-sm text-gray-600">${item.description}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="downloadFile('${item.url}', '${item.name}')" class="flex-1 bg-purple-600 text-white px-3 py-2 rounded-lg hover:bg-purple-700 transition text-sm">
+                                ⬇️ Télécharger
+                            </button>
+                            <a href="${item.url}" target="_blank" class="bg-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-300 transition text-sm">
+                                Lien
+                            </a>
+                        </div>
+                    `;
+                } else if (currentTab === 'countries') {
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold">
+                                ${item.code.toUpperCase()}
+                            </div>
+                            <h3 class="font-bold text-gray-800 text-lg">${item.name}</h3>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="downloadFile('${item.url}', '${item.code}.m3u')" class="flex-1 bg-purple-600 text-white px-3 py-2 rounded-lg hover:bg-purple-700 transition text-sm">
+                                ⬇️ Télécharger
+                            </button>
+                            <a href="${item.url}" target="_blank" class="bg-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-300 transition text-sm">
+                                Lien
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">📺</span>
+                            <h3 class="font-bold text-gray-800 text-lg">${item.name}</h3>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="downloadFile('${item.url}', '${item.name.toLowerCase()}.m3u')" class="flex-1 bg-purple-600 text-white px-3 py-2 rounded-lg hover:bg-purple-700 transition text-sm">
+                                ⬇️ Télécharger
+                            </button>
+                            <a href="${item.url}" target="_blank" class="bg-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-300 transition text-sm">
+                                Lien
+                            </a>
+                        </div>
+                    `;
+                }
+                
+                content.appendChild(card);
+            });
+        }
+
+        // Initialize
+        showTab('playlists');
+    </script>
+</body>
+</html>
